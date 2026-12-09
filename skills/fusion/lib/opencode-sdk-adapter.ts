@@ -570,7 +570,7 @@ function assertServerInfo(
 const LATEST_SUPPORTED_OPENCODE_MINOR = 5;
 const MIN_OPENCODE_2_0_PATCH = 22;
 
-/** Human-readable supported range, e.g. "2.0.22+, 2.1.x, ..., or 2.5.x". */
+/** Human-readable supported range, e.g. "2.0.22+, 2.1.x, ..., or 2.<latest>.x". */
 export const SUPPORTED_OPENCODE_VERSIONS = (() => {
   const lines = [`2.0.${MIN_OPENCODE_2_0_PATCH}+`];
   for (let minor = 1; minor <= LATEST_SUPPORTED_OPENCODE_MINOR; minor++)
