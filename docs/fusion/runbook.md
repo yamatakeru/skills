@@ -17,14 +17,15 @@ bun run schema:fusion
 
 ## OpenCode v2 reference environment
 
-Target: `opencode v2.4.0`. The supported boundary is defined only by
+Target: `opencode v2.5.1`. The supported boundary is defined only by
 `SUPPORTED_OPENCODE_VERSIONS` and its constants in
 `skills/fusion/lib/opencode-sdk-adapter.ts` (ADR 0055); `SKILL.md`'s
 `compatibility` field is tested against it. Rerun the free contract check below after every
 OpenCode upgrade; v2 patches arrive frequently and have changed effective agent
 rules before. The check cannot detect a change from last-match rule evaluation,
-so also re-read upstream `packages/core/src/permission.ts` (`evaluate`) when it
-changes (ADR 0048/0050/0051/0053/0054). Dry-run does not start the owned server, so it
+so also re-read upstream `packages/core/src/permission.ts` (`evaluateInput`)
+and `packages/core/src/permission/policy.ts` (`evaluate`) when either
+changes (ADR 0048/0050/0051/0053/0054/0056). Dry-run does not start the owned server, so it
 cannot reveal an unsupported release line; this check can.
 The v1 adapter and OpenCode CLI transport are removed (ADR 0046). The pinned
 `@opencode/client` dependency is type-only; the installed skill needs no npm
