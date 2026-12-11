@@ -34,7 +34,7 @@ describe("Fusion panel composition", () => {
       executor: opencodeModelsExecutor([
         "openai/gpt-6.2-sol",
         "opencode-go/deepseek-v4.1-flash",
-        "openai/gpt-6.2-astra",
+        "openai/gpt-6.3-astra",
         "opencode-go/qwen3.8-flash",
       ]),
     });
@@ -46,7 +46,7 @@ describe("Fusion panel composition", () => {
     });
     expect(
       composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual(["fable", "openai/gpt-6.2-sol", "opencode-go/qwen3.8-flash"]);
+    ).toEqual(["fable", "openai/gpt-6.3-astra", "opencode-go/qwen3.8-flash"]);
     expect(composition.warnings).toEqual([]);
     expect(composition.resolvedModels.map((model) => model.slot)).toEqual([
       "parent",
@@ -63,45 +63,26 @@ describe("Fusion panel composition", () => {
     expect(composition.harnessSelectionPolicy.userPolicy).toBeUndefined();
   });
 
-  test("selects Sol 6.2 for the strong slot even when the parent uses Astra", async () => {
-    const composition = await resolvePanelComposition({
-      parentModel: "openai/gpt-6.2-astra",
-      executor: opencodeModelsExecutor([
-        "openai/gpt-6.2-astra",
-        "openai/gpt-6.2-sol",
-        "opencode-go/glm-5.2",
-        "opencode-go/qwen3.8-flash",
-      ]),
+  const astra = "openai/gpt-6.3-astra";
+  const sol = "openai/gpt-6.2-sol";
+  const glm = "opencode-go/glm-5.4";
+  const qwen = "opencode-go/qwen3.8-flash";
+  for (const [parentModel, strong, catalog] of [
+    [astra, glm, [astra, sol, glm, qwen]],
+    [astra, sol, [astra, sol, "opencode-go/deepseek-v4.1-flash", qwen]],
+    [sol, astra, [astra, sol, glm, qwen]],
+  ] as const) {
+    test(`selects ${strong} for strong with ${parentModel} as parent`, async () => {
+      const composition = await resolvePanelComposition({
+        parentModel,
+        opencodeModels: [...catalog],
+      });
+
+      expect(
+        composition.resolvedModels.map((model) => model.resolvedModelId),
+      ).toEqual([parentModel, strong, qwen]);
     });
-
-    expect(
-      composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual([
-      "openai/gpt-6.2-astra",
-      "openai/gpt-6.2-sol",
-      "opencode-go/qwen3.8-flash",
-    ]);
-  });
-
-  test("advances the strong slot to GLM when the parent uses Sol 6.2", async () => {
-    const composition = await resolvePanelComposition({
-      parentModel: "openai/gpt-6.2-sol",
-      opencodeModels: [
-        "openai/gpt-6.2-sol",
-        "openai/gpt-6.2-astra",
-        "opencode-go/glm-5.2",
-        "opencode-go/qwen3.8-flash",
-      ],
-    });
-
-    expect(
-      composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual([
-      "openai/gpt-6.2-sol",
-      "opencode-go/glm-5.2",
-      "opencode-go/qwen3.8-flash",
-    ]);
-  });
+  }
 
   test("advances the efficient slot when the parent already uses Qwen Flash", async () => {
     const composition = await resolvePanelComposition({
@@ -110,7 +91,7 @@ describe("Fusion panel composition", () => {
         "opencode-go/qwen3.8-flash",
         "openai/gpt-6.2-sol",
         "opencode-go/deepseek-v4.1-flash",
-        "opencode-go/mimo-v2.5",
+        "opencode-go/mimo-v2.6-flash",
       ]),
     });
 
@@ -123,37 +104,37 @@ describe("Fusion panel composition", () => {
     ]);
   });
 
-  test("uses retained candidates before Astra when Sol 6.2 and Qwen Flash are absent", async () => {
+  test("prefers GLM over Sol when Astra 6.3 and Qwen Flash are absent", async () => {
     const composition = await resolvePanelComposition({
       parentModel: "fable",
       opencodeModels: [
-        "openai/gpt-6.2-astra",
-        "opencode-go/glm-5.2",
+        "openai/gpt-6.2-sol",
+        glm,
         "opencode-go/deepseek-v4.1-flash",
       ],
     });
 
     expect(
       composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual(["fable", "opencode-go/glm-5.2", "opencode-go/deepseek-v4.1-flash"]);
+    ).toEqual(["fable", glm, "opencode-go/deepseek-v4.1-flash"]);
     expect(
       composition.resolvedModels.slice(1).every((model) => model.fallbackUsed),
     ).toBe(true);
     expect(composition.warnings).toHaveLength(2);
   });
 
-  test("falls through to OpenAI models when OpenCode Go models are absent", async () => {
+  test("falls through to Sol and Luna when Astra 6.3 and Go models are absent", async () => {
     const composition = await resolvePanelComposition({
       parentModel: "fable",
       executor: opencodeModelsExecutor([
-        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
         "openai/gpt-6-luna",
       ]),
     });
 
     expect(
       composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual(["fable", "openai/gpt-6.2-astra", "openai/gpt-6-luna"]);
+    ).toEqual(["fable", "openai/gpt-6.2-sol", "openai/gpt-6-luna"]);
     expect(composition.resolvedModels[1]?.fallbackUsed).toBe(true);
   });
 
@@ -161,8 +142,8 @@ describe("Fusion panel composition", () => {
     const composition = await resolvePanelComposition({
       opencodeModels: [
         "openai/gpt-6.2-sol",
-        "openai/gpt-6.2-astra",
-        "opencode-go/glm-5.2",
+        "openai/gpt-6.3-astra",
+        glm,
         "opencode-go/qwen3.8-flash",
       ],
     });
@@ -170,9 +151,9 @@ describe("Fusion panel composition", () => {
     expect(
       composition.resolvedModels.map((model) => model.resolvedModelId),
     ).toEqual([
-      "openai/gpt-6.2-sol",
+      "openai/gpt-6.3-astra",
       "opencode-go/qwen3.8-flash",
-      "opencode-go/glm-5.2",
+      glm,
     ]);
     expect(composition.resolvedModels.map((model) => model.slot)).toEqual([
       "strong",
@@ -295,7 +276,7 @@ describe("Fusion panel composition", () => {
     const primary = await resolveModelEntry("openai-flagship", {
       executor: opencodeModelsExecutor([
         "openai/gpt-6.2-sol",
-        "openai/gpt-6.2-astra",
+        "openai/gpt-6.3-astra",
       ]),
     });
     const fallback = await resolveModelEntry("openai-flagship", {
@@ -308,7 +289,7 @@ describe("Fusion panel composition", () => {
     expect(primary).toMatchObject({
       entry: "openai-flagship",
       kind: "fusion-alias",
-      resolvedModelId: "openai/gpt-6.2-astra",
+      resolvedModelId: "openai/gpt-6.3-astra",
       validatedBy: "harness-list",
       fallbackUsed: false,
     });
@@ -331,24 +312,24 @@ describe("Fusion panel composition", () => {
       ),
     ).toBe(false);
     expect(aliasCandidates("strong-generalist")).toEqual([
+      "openai/gpt-6.3-astra",
+      glm,
       "openai/gpt-6.2-sol",
-      "opencode-go/glm-5.2",
       "opencode-go/deepseek-v4.1-flash",
-      "openai/gpt-6.2-astra",
     ]);
     expect(aliasCandidates("efficient-generalist")).toEqual([
       "opencode-go/qwen3.8-flash",
       "opencode-go/deepseek-v4.1-flash",
-      "opencode-go/mimo-v2.5",
+      "opencode-go/mimo-v2.6-flash",
       "opencode-go/qwen3.7-plus",
-      "opencode-go/minimax-m3",
+      "opencode-go/minimax-m4",
       "openai/gpt-6-luna",
     ]);
     expect(aliasCandidates("budget-smart")).toEqual(
       aliasCandidates("efficient-generalist"),
     );
     expect(aliasCandidates("openai-flagship")).toEqual([
-      "openai/gpt-6.2-astra",
+      "openai/gpt-6.3-astra",
       "openai/gpt-6.2-sol",
       "openai/gpt-6-luna",
     ]);
