@@ -311,6 +311,36 @@ promotion stands. Both critiques independently flagged that an Astra parent
 still gets a same-family Sol strong seat while GLM is available; this
 existing exact-ID limitation is out of scope for this refresh.
 
+## GPT-6.3 Astra promotion (2026-12-12)
+
+Under ADR 0041, replace GPT-6.2 Astra with GPT-6.3 Astra as the primary
+`openai-flagship` candidate and promote it to the head of `strong-generalist`.
+The strong and refill order starts with Astra, GLM-5.2, GPT-6.2 Sol, then
+DeepSeek V4.1 Flash. GLM precedes Sol to favor a different model family when
+the parent is Astra and GLM is available. Deduplication still uses exact IDs.
+
+The [OpenAI announcement](https://openai.com/index/introducing-gpt-6-3-astra/)
+reports unchanged Standard API prices ($8/$40 per million input/output tokens)
+and triple the included usage of GPT-6.2 Astra on Plus, Pro and Business.
+[Codex included usage](https://developers.openai.com/codex/pricing#included-usage)
+estimates for Plus now overlap with Sol's. At medium effort, Artificial
+Analysis Intelligence Index v5.0.2 reported [Astra](https://artificialanalysis.ai/models/gpt-6-3-astra)
+at 57.2 points and $1.01 per task versus [Sol](https://artificialanalysis.ai/models/gpt-6-2-sol)
+at 52.4 and $0.41. The promotion favors capability on subscription-backed
+panels; the benchmark does not measure Fusion costs or quota consumption.
+
+OpenCode v2.5.1 catalog dry-runs selected Astra for `openai-flagship` and
+for strong with Fable and Sol parents. With an Astra parent, strong fell
+through to Sol with a fallback warning: the local catalog lacked
+`opencode-go/glm-5.2`. Tests cover both catalog cases.
+
+One live `--models strong-generalist,openai/gpt-6.2-sol` panel with deterministic
+synthesis asked both workers to predict the Astra-parent panel and warning
+with and without GLM-5.2 from the resolver source. Both answered correctly
+(Astra 8.5 s, Sol 8.2 s; run `ok`, no denied requests). This was a routing
+smoke check, not a performance comparison. The recording redacted token
+counts and reported zero cost, so actual task costs could not be established.
+
 ## OpenCode v2 migration validation (2026-09-21–22)
 
 The owner authorized at most ten live sessions. Exactly ten were used, all on

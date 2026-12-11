@@ -15,10 +15,10 @@ import { claudeModelAliases } from "./worker-requests";
 export const DEFAULT_PANEL_SIZE = 3;
 
 const STRONG_GENERALIST_CANDIDATES = [
-  "openai/gpt-6.2-sol",
+  "openai/gpt-6.3-astra",
   "opencode-go/glm-5.2",
+  "openai/gpt-6.2-sol",
   "opencode-go/deepseek-v4.1-flash",
-  "openai/gpt-6.2-astra",
 ] as const;
 
 const EFFICIENT_GENERALIST_CANDIDATES = [
@@ -31,7 +31,7 @@ const EFFICIENT_GENERALIST_CANDIDATES = [
 ] as const;
 
 const OPENAI_FLAGSHIP_CANDIDATES = [
-  "openai/gpt-6.2-astra",
+  "openai/gpt-6.3-astra",
   "openai/gpt-6.2-sol",
   "openai/gpt-6-luna",
 ] as const;
