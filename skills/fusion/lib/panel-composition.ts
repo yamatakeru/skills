@@ -16,7 +16,7 @@ export const DEFAULT_PANEL_SIZE = 3;
 
 const STRONG_GENERALIST_CANDIDATES = [
   "openai/gpt-6.3-astra",
-  "opencode-go/glm-5.2",
+  "opencode-go/glm-5.4",
   "openai/gpt-6.2-sol",
   "opencode-go/deepseek-v4.1-flash",
 ] as const;
@@ -24,9 +24,9 @@ const STRONG_GENERALIST_CANDIDATES = [
 const EFFICIENT_GENERALIST_CANDIDATES = [
   "opencode-go/qwen3.8-flash",
   "opencode-go/deepseek-v4.1-flash",
-  "opencode-go/mimo-v2.5",
+  "opencode-go/mimo-v2.6-flash",
   "opencode-go/qwen3.7-plus",
-  "opencode-go/minimax-m3",
+  "opencode-go/minimax-m4",
   "openai/gpt-6-luna",
 ] as const;
 

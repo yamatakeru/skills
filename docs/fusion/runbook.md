@@ -341,6 +341,15 @@ with and without GLM-5.2 from the resolver source. Both answered correctly
 smoke check, not a performance comparison. The recording redacted token
 counts and reported zero cost, so actual task costs could not be established.
 
+## OpenCode Go candidate refresh (2026-12-12)
+
+Update GLM-5.2 to GLM-5.4 in the strong pool, and MiMo V2.5 to V2.6 Flash
+and MiniMax M3 to M4 in the efficient pool. Keep candidate order and the
+existing Qwen Flash, Qwen Plus and DeepSeek Flash tiers. The local catalog
+and [Go model list](https://opencode.ai/inference/go/v1/models) list all
+three replacements; Go reports no training and zero data retention for each.
+This is a catalog refresh without live model calls.
+
 ## OpenCode v2 migration validation (2026-09-21–22)
 
 The owner authorized at most ten live sessions. Exactly ten were used, all on

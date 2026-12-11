@@ -65,7 +65,7 @@ describe("Fusion panel composition", () => {
 
   const astra = "openai/gpt-6.3-astra";
   const sol = "openai/gpt-6.2-sol";
-  const glm = "opencode-go/glm-5.2";
+  const glm = "opencode-go/glm-5.4";
   const qwen = "opencode-go/qwen3.8-flash";
   for (const [parentModel, strong, catalog] of [
     [astra, glm, [astra, sol, glm, qwen]],
@@ -91,7 +91,7 @@ describe("Fusion panel composition", () => {
         "opencode-go/qwen3.8-flash",
         "openai/gpt-6.2-sol",
         "opencode-go/deepseek-v4.1-flash",
-        "opencode-go/mimo-v2.5",
+        "opencode-go/mimo-v2.6-flash",
       ]),
     });
 
@@ -109,14 +109,14 @@ describe("Fusion panel composition", () => {
       parentModel: "fable",
       opencodeModels: [
         "openai/gpt-6.2-sol",
-        "opencode-go/glm-5.2",
+        glm,
         "opencode-go/deepseek-v4.1-flash",
       ],
     });
 
     expect(
       composition.resolvedModels.map((model) => model.resolvedModelId),
-    ).toEqual(["fable", "opencode-go/glm-5.2", "opencode-go/deepseek-v4.1-flash"]);
+    ).toEqual(["fable", glm, "opencode-go/deepseek-v4.1-flash"]);
     expect(
       composition.resolvedModels.slice(1).every((model) => model.fallbackUsed),
     ).toBe(true);
@@ -143,7 +143,7 @@ describe("Fusion panel composition", () => {
       opencodeModels: [
         "openai/gpt-6.2-sol",
         "openai/gpt-6.3-astra",
-        "opencode-go/glm-5.2",
+        glm,
         "opencode-go/qwen3.8-flash",
       ],
     });
@@ -153,7 +153,7 @@ describe("Fusion panel composition", () => {
     ).toEqual([
       "openai/gpt-6.3-astra",
       "opencode-go/qwen3.8-flash",
-      "opencode-go/glm-5.2",
+      glm,
     ]);
     expect(composition.resolvedModels.map((model) => model.slot)).toEqual([
       "strong",
@@ -313,16 +313,16 @@ describe("Fusion panel composition", () => {
     ).toBe(false);
     expect(aliasCandidates("strong-generalist")).toEqual([
       "openai/gpt-6.3-astra",
-      "opencode-go/glm-5.2",
+      glm,
       "openai/gpt-6.2-sol",
       "opencode-go/deepseek-v4.1-flash",
     ]);
     expect(aliasCandidates("efficient-generalist")).toEqual([
       "opencode-go/qwen3.8-flash",
       "opencode-go/deepseek-v4.1-flash",
-      "opencode-go/mimo-v2.5",
+      "opencode-go/mimo-v2.6-flash",
       "opencode-go/qwen3.7-plus",
-      "opencode-go/minimax-m3",
+      "opencode-go/minimax-m4",
       "openai/gpt-6-luna",
     ]);
     expect(aliasCandidates("budget-smart")).toEqual(
