@@ -7,6 +7,8 @@ from 2.0.22, or any stable 2.1.x, 2.2.x, 2.3.x or 2.4.x") and its 2.4.0
 type-only pin. ADR 0050's reasoning for admitting a whole minor line, ADR
 0054's accepted macOS case-insensitive read-root residual, and every ADR
 0046/0048 decision remain unchanged.
+[ADR 0057](0057-opencode-upgrade-policy.md) supersedes the fixed upper bound,
+type-only pin and requirement for a new decision per minor.
 
 ## Context
 

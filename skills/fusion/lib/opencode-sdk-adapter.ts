@@ -567,7 +567,7 @@ function assertServerInfo(
 // The single source of the supported OpenCode range. Admitting a release line
 // changes only these constants; SKILL.md's compatibility field is checked
 // against SUPPORTED_OPENCODE_VERSIONS by test.
-const LATEST_SUPPORTED_OPENCODE_MINOR = 5;
+const LATEST_SUPPORTED_OPENCODE_MINOR = 6;
 const MIN_OPENCODE_2_0_PATCH = 22;
 
 /** Human-readable supported range, e.g. "2.0.22+, 2.1.x, ..., or 2.<latest>.x". */

@@ -8,6 +8,8 @@ version ranges live in "the frontmatter `compatibility` field, ADRs, the
 runbook, and `details/containment.md`". ADR 0052's
 parent-facing `SKILL.md`, its description, its Gotchas policy and its
 one-level progressive disclosure remain unchanged.
+[ADR 0057](0057-opencode-upgrade-policy.md) supersedes only the requirement
+that ADRs record each OpenCode release-line admission.
 
 ## Context
 
