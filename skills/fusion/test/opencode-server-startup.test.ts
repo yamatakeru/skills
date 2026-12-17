@@ -12,12 +12,12 @@ type Scenario =
   | "http-401"
   | "http-403"
   | "http-404"
-  | "unsupported-version"
+  | "version-check"
   | "invalid-identity";
 
 // Exercise the production process owner against a fake local executable. It
 // implements readiness only and never exposes a model-execution endpoint.
-async function probe(scenario: Scenario) {
+async function probe(scenario: Scenario, serverVersion = "2.0.22") {
   const workspace = await mkdtemp(join(tmpdir(), "fusion-startup-test-"));
   const command = join(workspace, "opencode-fixture");
   const log = join(workspace, "attempts.jsonl");
@@ -40,7 +40,7 @@ Bun.serve({
     if (new URL(request.url).pathname !== "/api/info") return new Response(null, {status:500});
     if (scenario.startsWith("http-")) return new Response(null, {status:Number(scenario.slice(5))});
     return Response.json({
-      version: scenario === "unsupported-version" ? "2.6.0" : "2.0.22",
+      version: ${JSON.stringify(serverVersion)},
       pid: scenario === "invalid-identity" ? "invalid" : process.pid,
       urls: [], paths: {tmp: ${JSON.stringify(workspace)}}
     });
@@ -97,11 +97,25 @@ describe("OpenCode owned-server startup retry", () => {
     expect(errors).toContain("OpenCode serve exited before readiness");
   });
 
+  test("continues past readiness on 2.6.1", async () => {
+    const { attempts, errors } = await probe("version-check", "2.6.1");
+    expect(attempts).toHaveLength(1);
+    expect(errors).toContain("/api/agent failed with HTTP 500");
+  });
+
+  test.each(["2.6.0-beta.1", "2.7.0"])(
+    "rejects %s without retry",
+    async (version) => {
+      const { attempts, errors } = await probe("version-check", version);
+      expect(attempts).toHaveLength(1);
+      expect(errors).toContain(`Unsupported OpenCode version ${version}`);
+    },
+  );
+
   for (const [scenario, message] of [
     ["http-401", "HTTP 401"],
     ["http-403", "HTTP 403"],
     ["http-404", "HTTP 404"],
-    ["unsupported-version", "Unsupported OpenCode version 2.6.0"],
     ["invalid-identity", "Invalid OpenCode server identity"],
   ] as const) {
     test(`fails closed without retry for ${scenario}`, async () => {

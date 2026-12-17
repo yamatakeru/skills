@@ -17,16 +17,11 @@ bun run schema:fusion
 
 ## OpenCode v2 reference environment
 
-Target: `opencode v2.5.1`. The supported boundary is defined only by
+Target: `opencode v2.6.1`. The supported boundary is defined only by
 `SUPPORTED_OPENCODE_VERSIONS` and its constants in
 `skills/fusion/lib/opencode-sdk-adapter.ts` (ADR 0055); `SKILL.md`'s
-`compatibility` field is tested against it. Rerun the free contract check below after every
-OpenCode upgrade; v2 patches arrive frequently and have changed effective agent
-rules before. The check cannot detect a change from last-match rule evaluation,
-so also re-read upstream `packages/core/src/permission.ts` (`evaluateInput`)
-and `packages/core/src/permission/policy.ts` (`evaluate`) when either
-changes (ADR 0048/0050/0051/0053/0054/0056). Dry-run does not start the owned server, so it
-cannot reveal an unsupported release line; this check can.
+`compatibility` field is tested against it. See [OpenCode upgrades](#opencode-upgrades)
+before changing the supported range.
 The v1 adapter and OpenCode CLI transport are removed (ADR 0046). The pinned
 `@opencode/client` dependency is type-only; the installed skill needs no npm
 runtime packages. Use SDK transport for OpenCode workers and judge.
@@ -51,6 +46,39 @@ OpenCode web search uses owner-approved run-scoped Exa selection. No user-global
 provider choice is written, and a failed provider is not silently replaced.
 Without explicit selection, v2.0.12's first-use form can wait one minute then
 return `Web search cancelled` even though permissions allow the tool.
+
+## OpenCode upgrades
+
+Follow [ADR 0057](adr/0057-opencode-upgrade-policy.md). After **every upgrade**,
+including patches, run the free contract check above and compare upstream
+`packages/core/src/permission.ts` and `packages/core/src/permission/policy.ts`
+with the last checked release. If either changed, re-read both. Verify that
+`matchLast` still selects the last matching rule, `evaluateInput` honors base
+denies before saved approvals and hooks, and path matching (`ignoresCase`)
+does not widen access. The contract test alone cannot establish rule order.
+
+For a **new stable v2 minor**:
+
+1. Check the next minor in sequence. Raising the upper bound admits every
+   intermediate line. Review the client type diff for API and event changes
+   affecting Fusion and pin `@opencode/client` to the tested patch in
+   `package.json` and `bun.lock`.
+2. In the candidate change, raise `LATEST_SUPPORTED_OPENCODE_MINOR`, sync
+   `SKILL.md`'s `compatibility` field and update the reference target above.
+   Cover the new line, the next unsupported minor and prereleases in the
+   adapter and server startup fixtures.
+3. Run the free contract check **with the candidate gate** on the target
+   binary. Require a pass, not a skip. Dry-run never starts the server.
+   Run [library validation](#library-validation-free) and review any failures
+   before admitting the line. Run the paid default-panel smoke below only
+   with authorization.
+4. In the PR, name the versions and upstream sources compared, summarize
+   permission and client changes, and report contract, test, type-check and
+   smoke results. Distinguish real-binary checks from fixtures and state
+   what was not run and why. Include decisive evidence, not just local
+   artifact paths. If compatibility is uncertain, keep the gate closed.
+   A routine admission needs no ADR; a design change or newly accepted risk
+   does.
 
 ## Live smoke: default panel (paid)
 
