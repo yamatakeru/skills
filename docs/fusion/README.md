@@ -7,8 +7,8 @@ and the calling agent writes the final answer. It is inspired by OpenRouter's
 [Fusion](https://openrouter.ai/docs/guides/features/plugins/fusion) but does
 not call the OpenRouter API.
 
-`SKILL.md` is the guide the calling agent follows. This README is for people
-installing or maintaining the skill.
+This guide is for people installing or maintaining Fusion. The calling agent
+uses [SKILL.md](../../skills/fusion/SKILL.md).
 
 ## When to use
 
@@ -30,20 +30,18 @@ fusionを使って、この設計変更のリスクと実装方針を独立に�
   agent runs. The CLI has no npm runtime dependencies.
 - At least one worker harness: Claude Code, OpenCode, or Cursor
   (`cursor-agent`). Supported OpenCode versions are listed in the
-  `compatibility` field of `SKILL.md`.
+  `compatibility` field of [SKILL.md](../../skills/fusion/SKILL.md).
+
+The default panel uses OpenCode for its model aliases. If you only have
+Claude Code or Cursor, specify the worker models with `--models` and the
+judge with `--judge-model`. Cursor entries need the `cursor:` prefix. See
+[model routing](../../skills/fusion/details/runtime.md#model-entries-and-routing).
 
 ## Install and update
 
-With the `skills` CLI:
-
-```bash
-npx skills add yamatakeru/skills --skill fusion   # add -g for a user-level install
-npx skills update fusion
-```
-
-The CLI records the installed commit, so an installed copy does not change
-until you update it. Update after changes that affect the runtime, for example
-when a newer OpenCode release becomes supported.
+Follow the [installation and update instructions](../../README.md#install-and-update)
+for `fusion`. Update your installed copy after changes that affect the runtime,
+such as support for a newer OpenCode release.
 
 ### Optional OpenCode configuration
 
@@ -68,11 +66,14 @@ Restart OpenCode after changing its configuration.
 
 `bun <skill-dir>/bin/fusion-run.ts --help`, where `<skill-dir>` is the
 installed skill directory, prints every option, the alias table, and the
-ordered fallback chain behind each alias. `details/runtime.md` explains how
-entries route to harnesses and how the default panel is composed. To list
-available model IDs, run `opencode models` or `cursor-agent models`.
+ordered fallback chain behind each alias. See
+[runtime details](../../skills/fusion/details/runtime.md) for default panel
+composition. To list available model IDs, run `opencode models` or
+`cursor-agent models`.
 
 ## Layout
+
+The [Fusion skill directory](../../skills/fusion/) contains:
 
 ```text
 SKILL.md      Guide for the calling agent
@@ -85,7 +86,8 @@ test/         Bun tests
 
 ## Library use
 
-`lib/protocol.ts` exports the harness-neutral implementation: request and
+[lib/protocol.ts](../../skills/fusion/lib/protocol.ts) exports the
+harness-neutral implementation: request and
 result types, panel composition, worker request construction, compliance
 evaluation, recording, and `runPanel`, which orchestrates injected worker and
 synthesis adapters. In `PanelSpec.workers`, each slot may carry a
@@ -93,8 +95,8 @@ synthesis adapters. In `PanelSpec.workers`, each slot may carry a
 
 ## Design documents
 
-The portable spec, glossary, domain model, ADRs and runbook live in
-[`docs/fusion/`](../../docs/fusion/) of the source repository.
+See the [portable spec](spec.md), [glossary](glossary.md),
+[domain model](domain-model.md), [ADRs](adr/) and [runbook](runbook.md).
 
 ## Limits
 
