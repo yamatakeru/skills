@@ -147,7 +147,9 @@ this does and does not prevent, and how the report discloses it.
 Each OpenCode worker and the judge get a fresh session on a run-scoped
 server. Web search uses the Exa provider in the run-scoped config without
 changing user settings; a provider failure stays visible as a tool failure,
-and Fusion never switches providers on its own.
+and Fusion never switches providers on its own. If OpenCode offers URL fetching
+only through Code Mode, workers can search but cannot fetch URLs directly
+because Fusion denies `execute`.
 
 Cursor workers run from a run-scoped scratch directory whose hooks enforce the
 shell allowlist, delegation denial, and declared read roots, with web tools
