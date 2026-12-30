@@ -17,7 +17,7 @@ bun run schema:fusion
 
 ## OpenCode v2 reference environment
 
-Target: `opencode v2.6.1`. The supported boundary is defined only by
+Target: `opencode v2.7.0`. The supported boundary is defined only by
 `SUPPORTED_OPENCODE_VERSIONS` and its constants in
 `skills/fusion/lib/opencode-sdk-adapter.ts` (ADR 0055); `SKILL.md`'s
 `compatibility` field is tested against it. See [OpenCode upgrades](#opencode-upgrades)

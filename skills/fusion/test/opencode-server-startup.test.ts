@@ -97,13 +97,13 @@ describe("OpenCode owned-server startup retry", () => {
     expect(errors).toContain("OpenCode serve exited before readiness");
   });
 
-  test("continues past readiness on 2.6.1", async () => {
-    const { attempts, errors } = await probe("version-check", "2.6.1");
+  test("continues past readiness on 2.7.0", async () => {
+    const { attempts, errors } = await probe("version-check", "2.7.0");
     expect(attempts).toHaveLength(1);
     expect(errors).toContain("/api/agent failed with HTTP 500");
   });
 
-  test.each(["2.6.0-beta.1", "2.7.0"])(
+  test.each(["2.7.0-beta.1", "2.8.0"])(
     "rejects %s without retry",
     async (version) => {
       const { attempts, errors } = await probe("version-check", version);
